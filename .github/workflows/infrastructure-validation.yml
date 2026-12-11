@@ -1,0 +1,45 @@
+name: Azure Infrastructure Validation
+
+on:
+  push:
+    branches:
+      - feature
+      - 'feature/**'
+      - main
+    paths:
+      - 'infrastructure/azure/**'
+      - '.github/workflows/infrastructure-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infrastructure/azure/**'
+      - '.github/workflows/infrastructure-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint and compile Azure IaC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Install Bicep CLI
+        run: |
+          az bicep install
+          az bicep version
+      - name: Lint infrastructure definition
+        run: az bicep lint --file infrastructure/azure/main.bicep
+      - name: Compile template and parameters
+        run: |
+          mkdir -p evidence
+          az bicep build --file infrastructure/azure/main.bicep --outfile evidence/azure-template.json
+          az bicep build-params --file infrastructure/azure/main.bicepparam --outfile evidence/azure-parameters.json
+      - name: Upload compiled evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: azure-infrastructure-definition
+          path: evidence/
+          if-no-files-found: error
