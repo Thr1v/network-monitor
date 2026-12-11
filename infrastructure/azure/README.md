@@ -25,4 +25,3 @@ az bicep build-params --file infrastructure/azure/main.bicepparam --outfile "$en
 
 The GitHub Actions workflow repeats the checks and publishes the compiled ARM template and example parameters as an artifact. It has read-only repository permissions and contains no Azure authentication or deployment steps. The Bicep tool version is printed in the logs. No subscription, resource group or VM is created by these checks. GitHub Actions usage is subject to the repository's runner allowance.
 
-`main.bicepparam` contains an intentionally invalid SSH key placeholder for static compilation. Never commit a private key or password. Replace the placeholder with an authorised public key only if a deployment is separately approved. Linting and compilation do not verify subscription policies, regional capacity, quotas, cost or successful runtime behaviour. This is specification evidence for S18, not evidence of an Azure deployment.
